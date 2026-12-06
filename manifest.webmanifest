@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Aviator Quant Terminal",
+  "short_name": "Aviator QT",
+  "description": "Offline research terminal for analysing Aviator multiplier history.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#131722",
+  "theme_color": "#131722",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

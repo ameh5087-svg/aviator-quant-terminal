@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#131722" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <meta name="description" content="Offline charting terminal for Aviator multiplier history." />
+    <title>Aviator Quant Terminal</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="mobile.css" />
+    <script defer src="core.js"></script>
+    <script defer src="protocol.js"></script>
+    <script defer src="series.js"></script>
+    <script defer src="edge.js"></script>
+    <script defer src="chart.js"></script>
+    <script defer src="ocr/tesseract.min.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="pwa.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-cross" viewBox="0 0 28 28"><path d="M14 4v20M4 14h20" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
+        <symbol id="i-cursor" viewBox="0 0 28 28"><path d="M9 5l12 9-5.5 1.2L18.5 22l-2.3 1-3-6.6L9 20z" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/></symbol>
+        <symbol id="i-trend" viewBox="0 0 28 28"><path d="M6 22L22 6" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="22" r="2" fill="currentColor"/><circle cx="22" cy="6" r="2" fill="currentColor"/></symbol>
+        <symbol id="i-ray" viewBox="0 0 28 28"><path d="M6 20L25 8" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="20" r="2" fill="currentColor"/><path d="M21 7l4 1-2 3.5" stroke="currentColor" fill="none" stroke-width="1.2"/></symbol>
+        <symbol id="i-hline" viewBox="0 0 28 28"><path d="M3 14h22" stroke="currentColor" stroke-width="1.4"/><circle cx="14" cy="14" r="2" fill="currentColor"/></symbol>
+        <symbol id="i-vline" viewBox="0 0 28 28"><path d="M14 3v22" stroke="currentColor" stroke-width="1.4"/><circle cx="14" cy="14" r="2" fill="currentColor"/></symbol>
+        <symbol id="i-rect" viewBox="0 0 28 28"><rect x="6" y="8" width="16" height="12" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="6" cy="8" r="2" fill="currentColor"/><circle cx="22" cy="20" r="2" fill="currentColor"/></symbol>
+        <symbol id="i-fib" viewBox="0 0 28 28"><path d="M4 6h20M4 11h20M4 15h20M4 22h20" stroke="currentColor" stroke-width="1.2"/><path d="M6 22L22 6" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/></symbol>
+        <symbol id="i-text" viewBox="0 0 28 28"><path d="M7 7h14M14 7v15M11 22h6" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+        <symbol id="i-measure" viewBox="0 0 28 28"><path d="M5 19L19 5l4 4L9 23z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M9 15l2 2M12 12l2 2M15 9l2 2" stroke="currentColor" stroke-width="1.2"/></symbol>
+        <symbol id="i-magnet" viewBox="0 0 28 28"><path d="M8 6v8a6 6 0 0012 0V6h-4v8a2 2 0 01-4 0V6z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M8 9h4M16 9h4" stroke="currentColor" stroke-width="1.3"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 28 28"><path d="M3 14s4-7 11-7 11 7 11 7-4 7-11 7S3 14 3 14z" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="14" cy="14" r="3" stroke="currentColor" stroke-width="1.3" fill="none"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 28 28"><path d="M7 9h14M11 9V6h6v3M9 9l1 13h8l1-13" stroke="currentColor" stroke-width="1.3" fill="none"/></symbol>
+        <symbol id="i-candles" viewBox="0 0 28 28"><path d="M9 4v20M19 6v18" stroke="currentColor" stroke-width="1.2"/><rect x="6.5" y="9" width="5" height="9" fill="currentColor"/><rect x="16.5" y="11" width="5" height="8" stroke="currentColor" fill="none" stroke-width="1.2"/></symbol>
+        <symbol id="i-fx" viewBox="0 0 28 28"><path d="M13 7c-3 0-3 2-3.5 5L8 22M6 13h7" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M15 13l6 8M21 13l-6 8" stroke="currentColor" stroke-width="1.4"/></symbol>
+        <symbol id="i-alarm" viewBox="0 0 28 28"><circle cx="14" cy="15" r="8" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M14 10v5l3 2M5 7l3-3M23 7l-3-3" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
+        <symbol id="i-replay" viewBox="0 0 28 28"><path d="M6 6v16M10 7l12 7-12 7z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></symbol>
+        <symbol id="i-camera" viewBox="0 0 28 28"><path d="M5 9h4l2-3h6l2 3h4v12H5z" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="14" cy="15" r="3.5" stroke="currentColor" stroke-width="1.3" fill="none"/></symbol>
+        <symbol id="i-full" viewBox="0 0 28 28"><path d="M5 11V5h6M17 5h6v6M23 17v6h-6M11 23H5v-6" stroke="currentColor" stroke-width="1.4" fill="none"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 28 28"><circle cx="14" cy="14" r="3.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M14 4v3M14 21v3M4 14h3M21 14h3M7 7l2 2M19 19l2 2M7 21l2-2M19 9l2-2" stroke="currentColor" stroke-width="1.3"/></symbol>
+        <symbol id="i-list" viewBox="0 0 28 28"><path d="M8 8h14M8 14h14M8 20h14" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="8" r="1" fill="currentColor"/><circle cx="5" cy="14" r="1" fill="currentColor"/><circle cx="5" cy="20" r="1" fill="currentColor"/></symbol>
+        <symbol id="i-data" viewBox="0 0 28 28"><rect x="5" y="5" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M5 11h18M11 11v12" stroke="currentColor" stroke-width="1.3"/></symbol>
+        <symbol id="i-tree" viewBox="0 0 28 28"><path d="M6 6h6v5H6zM16 17h6v5h-6zM16 6h6v5h-6zM9 11v8.5h7M12 8.5h4" stroke="currentColor" stroke-width="1.3" fill="none"/></symbol>
+        <symbol id="i-capture" viewBox="0 0 28 28"><rect x="4" y="6" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10 24h8M14 20v4" stroke="currentColor" stroke-width="1.3"/><circle cx="14" cy="13" r="2.5" fill="currentColor"/></symbol>
+        <symbol id="i-theme" viewBox="0 0 28 28"><path d="M20 17a8 8 0 01-9-11 8 8 0 109 11z" stroke="currentColor" stroke-width="1.3" fill="none"/></symbol>
+        <symbol id="i-chev" viewBox="0 0 28 28"><path d="M9 12l5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+        <symbol id="i-close" viewBox="0 0 28 28"><path d="M8 8l12 12M20 8L8 20" stroke="currentColor" stroke-width="1.5"/></symbol>
+        <symbol id="i-search" viewBox="0 0 28 28"><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M17 17l5 5" stroke="currentColor" stroke-width="1.5"/></symbol>
+        <symbol id="i-undo" viewBox="0 0 28 28"><path d="M9 11h9a5 5 0 010 10h-6M9 11l4-4M9 11l4 4" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+      </defs>
+    </svg>
+
+    <header class="topbar">
+      <div class="logo" title="Aviator Quant Terminal">AQ</div>
+      <button id="symbolButton" class="tb-btn symbol-btn" type="button" title="Symbol search"><svg><use href="#i-search"/></svg><span id="symbolLabel">AVTR:MULT</span></button>
+      <div class="tb-sep"></div>
+      <div id="intervalButtons" class="tb-group" role="group" aria-label="Rounds per candle"></div>
+      <div class="tb-dropdown">
+        <button id="intervalMore" class="tb-btn tb-icon-sm" type="button" title="More intervals"><svg><use href="#i-chev"/></svg></button>
+        <div id="intervalMenu" class="menu" hidden></div>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-dropdown">
+        <button id="chartTypeButton" class="tb-btn" type="button" title="Bar style"><svg><use href="#i-candles"/></svg><span id="chartTypeLabel">Candles</span></button>
+        <div id="chartTypeMenu" class="menu" hidden></div>
+      </div>
+      <div class="tb-sep"></div>
+      <button id="indicatorsButton" class="tb-btn" type="button" title="Indicators ( / )"><svg><use href="#i-fx"/></svg><span>Indicators</span></button>
+      <button id="alertButton" class="tb-btn" type="button" title="Create alert"><svg><use href="#i-alarm"/></svg><span>Alert</span></button>
+      <button id="replayButton" class="tb-btn" type="button" title="Bar replay"><svg><use href="#i-replay"/></svg><span>Replay</span></button>
+      <div class="tb-spacer"></div>
+      <form id="quickAddForm" class="quick-add" autocomplete="off">
+        <input id="quickAdd" inputmode="decimal" placeholder="Add round  e.g. 2.45x" aria-label="Add a round multiplier" />
+        <button type="submit" class="btn-primary">Add</button>
+        <button id="undoRound" class="tb-btn tb-icon" type="button" title="Undo last round"><svg><use href="#i-undo"/></svg></button>
+      </form>
+      <div class="tb-sep"></div>
+      <span id="capturePill" class="pill" title="Screen capture status">CAPTURE OFF</span>
+      <button id="themeButton" class="tb-btn tb-icon" type="button" title="Toggle light / dark"><svg><use href="#i-theme"/></svg></button>
+      <button id="snapshotButton" class="tb-btn tb-icon" type="button" title="Take a snapshot"><svg><use href="#i-camera"/></svg></button>
+      <button id="fullscreenButton" class="tb-btn tb-icon" type="button" title="Fullscreen"><svg><use href="#i-full"/></svg></button>
+    </header>
+
+    <div class="workspace">
+      <nav class="drawbar" aria-label="Drawing tools">
+        <button class="tool active" data-tool="cursor" title="Cross / select (Esc)"><svg><use href="#i-cross"/></svg></button>
+        <div class="tool-sep"></div>
+        <button class="tool" data-tool="trend" title="Trend line (Alt+T)"><svg><use href="#i-trend"/></svg></button>
+        <button class="tool" data-tool="ray" title="Ray"><svg><use href="#i-ray"/></svg></button>
+        <button class="tool" data-tool="hline" title="Horizontal line (Alt+H)"><svg><use href="#i-hline"/></svg></button>
+        <button class="tool" data-tool="vline" title="Vertical line (Alt+V)"><svg><use href="#i-vline"/></svg></button>
+        <button class="tool" data-tool="fib" title="Fib retracement (Alt+F)"><svg><use href="#i-fib"/></svg></button>
+        <button class="tool" data-tool="rect" title="Rectangle (Alt+R)"><svg><use href="#i-rect"/></svg></button>
+        <button class="tool" data-tool="text" title="Text"><svg><use href="#i-text"/></svg></button>
+        <button class="tool" data-tool="measure" title="Measure (Alt+M)"><svg><use href="#i-measure"/></svg></button>
+        <div class="tool-sep"></div>
+        <button id="magnetTool" class="tool" title="Magnet mode: snap to OHLC"><svg><use href="#i-magnet"/></svg></button>
+        <button id="hideDrawingsTool" class="tool" title="Hide all drawings"><svg><use href="#i-eye"/></svg></button>
+        <button id="removeDrawingsTool" class="tool" title="Remove all drawings"><svg><use href="#i-trash"/></svg></button>
+      </nav>
+
+      <div class="center">
+        <div class="chart-wrap">
+          <div id="chart" class="chart"></div>
+          <div id="replayBar" class="replay-bar" hidden>
+            <span id="replayInfo">Click a bar to start replay</span>
+            <button id="replayStep" class="tb-btn" type="button" title="Step forward (→ while replaying)">Step ▸</button>
+            <button id="replayPlay" class="tb-btn" type="button">Play ▶</button>
+            <select id="replaySpeed" aria-label="Replay speed"><option value="1000">1×</option><option value="500" selected>2×</option><option value="200">5×</option><option value="80">10×</option></select>
+            <button id="replayPick" class="tb-btn" type="button">Jump to…</button>
+            <button id="replayExit" class="tb-btn danger" type="button">Exit replay</button>
+          </div>
+        </div>
+        <div class="chart-footer">
+          <div id="rangeButtons" class="range-buttons"></div>
+          <div class="tb-spacer"></div>
+          <span id="footerInfo" class="footer-info"></span>
+          <button id="autoButton" class="foot-toggle active" type="button" title="Auto-fit the price scale">auto</button>
+          <button id="logButton" class="foot-toggle" type="button" title="Logarithmic price scale">log</button>
+        </div>
+        <div id="bottomResizer" class="h-resizer" title="Drag to resize"></div>
+        <section id="bottomPanel" class="bottom-panel">
+          <div class="bp-tabs" role="tablist">
+            <button class="bp-tab active" data-tab="tape" type="button">Round Tape</button>
+            <button class="bp-tab" data-tab="stats" type="button">Statistics</button>
+            <button class="bp-tab" data-tab="tester" type="button">Strategy Tester</button>
+            <button class="bp-tab" data-tab="edge" type="button">Edge Check</button>
+            <button class="bp-tab" data-tab="data" type="button">Data</button>
+            <button class="bp-tab" data-tab="capture" type="button">Screen Capture</button>
+            <div class="tb-spacer"></div>
+            <label class="bp-window">Analysis window <input id="window" type="number" min="10" max="2000" value="50" /> rounds</label>
+            <button id="bpToggle" class="tb-btn tb-icon" type="button" title="Collapse / expand panel"><svg><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="bp-body">
+            <div class="bp-page active" data-page="tape">
+              <table class="grid-table tape-table"><thead><tr><th>Round</th><th>Multiplier</th><th>Category</th><th>Change</th><th>Time</th><th>Source</th><th>Confidence</th><th></th></tr></thead><tbody id="tapeBody"></tbody></table>
+            </div>
+
+            <div class="bp-page" data-page="stats">
+              <div class="stat-grid">
+                <article class="card"><h3>Colour distribution <small id="distributionWindow"></small></h3><div id="distribution"></div><div id="ratioStrip" class="ratio-strip"></div></article>
+                <article class="card"><h3>Transition matrix <small>observed</small></h3><div id="transitionMatrix"></div><p class="fine">Rows = current category · values = next-round frequency.</p></article>
+                <article class="card"><h3>Chains &amp; stacking <small>runs ≥ 2</small></h3><div id="chainStats" class="stats-list"></div></article>
+                <article class="card"><h3>Spacing <small>gaps between hits</small></h3><div id="spacingStats" class="stats-list"></div></article>
+                <article class="card"><h3>Blue decimals <small>window</small></h3><div id="decimalHistogram" class="histogram"></div><p id="decimalSummary" class="fine"></p></article>
+                <article class="card"><h3>Whole-number ranking <small>all rounds</small></h3><ol id="wholeRanking" class="ranking"></ol></article>
+                <article class="card"><h3>Regime contributions <small id="regimeTag"></small></h3><strong id="regimeLabel" class="regime-label"></strong><div id="regimeContributions" class="contribution-list"></div><p id="regimeExplanation" class="fine"></p></article>
+                <article class="card"><h3>Conditional probability <small id="conditionLabel"></small></h3>
+                  <div class="kv"><span>P(next = pink | last two)</span><b id="conditionalPink">—</b></div><p id="conditionalDetail" class="fine"></p>
+                  <div class="kv"><span>P(≥ <select id="target"><option value="1.5">1.50x</option><option value="2" selected>2.00x</option><option value="5">5.00x</option><option value="10">10.00x</option></select> next)</span><b id="targetProbability">—</b></div><p id="targetDetail" class="fine"></p>
+                </article>
+              </div>
+            </div>
+
+            <div class="bp-page" data-page="tester">
+              <div class="tester">
+                <div class="tester-controls">
+                  <label>Cash-out target <input id="testerTarget" type="number" min="1.01" step="0.01" value="2" /></label>
+                  <label>Stake per round <input id="testerStake" type="number" min="0.01" step="0.01" value="1" /></label>
+                  <label>Rounds <select id="testerScope"><option value="all">All history</option><option value="window">Analysis window</option></select></label>
+                  <button id="openEquity" class="btn-primary" type="button">Chart this equity curve</button>
+                </div>
+                <div id="testerSummary" class="tester-summary"></div>
+                <div class="tester-cols">
+                  <article class="card"><h3>Target sweep <small>flat bet, every round</small></h3><table class="grid-table" id="sweepTable"></table></article>
+                  <article class="card"><h3>Walk-forward validation <small id="backtestStatus"></small></h3>
+                    <div class="kv"><span>Brier Δ vs baseline</span><b id="brierDelta">—</b></div><p id="brierDetail" class="fine"></p>
+                    <div class="kv"><span>Evidence score</span><b id="evidence">—</b></div>
+                    <div class="kv"><span>Research signal</span><b id="signal">WATCH ONLY</b></div><p id="signalReason" class="fine"></p>
+                  </article>
+                  <article class="card"><h3>Risk guardrail <small>display only · never bets</small></h3>
+                    <div class="risk-inputs"><label>Bankroll<input id="bankroll" type="number" min="0" step="0.01" value="100" /></label><label>Stake cap %<input id="maxStake" type="number" min="0.1" max="10" step="0.1" value="1" /></label><label>Reliability %<input id="reliability" type="number" min="0" max="100" step="1" value="50" /></label></div>
+                    <div id="protocolResult" class="protocol-result"></div>
+                  </article>
+                </div>
+              </div>
+            </div>
+
+            <div class="bp-page" data-page="edge">
+              <div id="edgeVerdict" class="edge-verdict"></div>
+              <div class="edge-cols">
+                <article class="card"><h3>Pattern tests <small id="edgeAlpha"></small></h3><table class="grid-table" id="edgeTests"></table>
+                  <p class="fine">Each test asks whether your recorded rounds differ from fair, independent rounds. “Flagged” uses a Bonferroni-corrected threshold because running several tests makes one false alarm likely. A flag is a lead to re-test on new rounds, not proof of an edge.</p></article>
+                <article class="card"><h3>Multiplier rates vs 97% RTP <small>P(round ≥ x)</small></h3><table class="grid-table" id="edgeFit"></table>
+                  <p class="fine">Expected rate for a fair game is 97% ÷ x. The range is the 95% interval for your observed rate; if it contains the expected rate, the difference is ordinary noise.</p></article>
+              </div>
+            </div>
+
+            <div class="bp-page" data-page="data">
+              <div class="data-cols">
+                <article class="card"><h3>Bulk history</h3>
+                  <textarea id="sequence" rows="5" spellcheck="false" placeholder="Paste multipliers: 1.20x 2.40x 10.50x …"></textarea>
+                  <div class="row"><label>Order <select id="orientation"><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label><button id="appendHistory" class="btn" type="button">Append</button><button id="replaceHistory" class="btn danger" type="button">Replace</button></div>
+                </article>
+                <article class="card"><h3>Files</h3>
+                  <div class="row"><label class="btn file-btn" for="csvFile">Import CSV<input id="csvFile" type="file" accept=".csv,text/csv" /></label><button id="exportHistory" class="btn" type="button">Export CSV</button><button id="loadSample" class="btn" type="button">Load demo data</button></div>
+                  <p id="entryStatus" class="fine" aria-live="polite">Records are stored only in this browser.</p>
+                  <div class="row"><button id="clearHistory" class="btn danger" type="button">Clear local history</button></div>
+                </article>
+                <article class="card"><h3>About the candles</h3>
+                  <p class="fine">Each Aviator round is treated like a tick. A candle groups <b>N rounds</b> (the interval buttons: 1R, 5R, 10R…). For <b>AVTR:MULT</b>, Open is the previous close, High/Low are the extremes and Close is the last multiplier. <b>EQ</b>, <b>HEAT</b> and <b>HITS</b> are cumulative paths, so their candles are true OHLC of the path inside the bar. The volume bars count purple and pink rounds in each candle.</p>
+                  <p class="fine">Everything here describes past rounds. It cannot predict the next result.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="bp-page" data-page="capture">
+              <div class="capture">
+                <div class="capture-side">
+                  <div class="row wrap"><button id="shareScreen" class="btn-primary" type="button">1 · Share game screen</button><button id="drawRegion" class="btn" type="button" disabled>2 · Draw history box</button><button id="toggleMonitor" class="btn" type="button" disabled>3 · Start auto capture</button><button id="stopShare" class="btn danger" type="button" disabled>Stop</button></div>
+                  <label>Newest result appears <select id="newResultSide"><option value="left">At the left edge</option><option value="right">At the right edge</option></select></label>
+                  <label class="check"><input id="importFirstScan" type="checkbox" checked /> Add the visible history the first time I scan</label>
+                  <label>Auto-add when OCR confidence ≥ <b id="confidenceValue">88%</b><input id="captureConfidence" type="range" min="50" max="99" value="88" /></label>
+                  <div id="captureStatus" class="capture-status" aria-live="polite">Share the game screen, then draw a box around the Round History strip.</div>
+                  <p class="fine">Include the “Round History” label and all visible multiplier rows; leave out the large live multiplier. OCR runs on this device; frames are never saved or uploaded.</p>
+                  <div id="captureQueue" class="capture-queue"></div>
+                </div>
+                <div id="captureStage" class="capture-stage" hidden><video id="captureVideo" muted autoplay playsinline></video><div id="regionOverlay" class="region-overlay" title="Drag to draw the results area"><div id="regionBox" class="region-box" hidden><span>CAPTURE AREA</span></div><div id="regionHint">Box only the Round History rows</div></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside id="rightPanel" class="right-panel">
+        <div class="rp-page active" data-rp="watchlist">
+          <div class="rp-head"><span>Watchlist</span></div>
+          <div class="wl-header"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div>
+          <div id="watchlist" class="watchlist"></div>
+          <div class="details">
+            <div class="det-head"><span id="detTicker" class="det-ticker">AVTR:MULT</span><span id="detName" class="det-name"></span></div>
+            <div class="det-price"><b id="detLast">—</b><span id="detChange"></span></div>
+            <div id="detCategory" class="det-cat"></div>
+            <div class="det-section">Next round — historical estimate <small id="predictionSource"></small></div>
+            <div id="predictionBars" class="pred-bars"></div>
+            <p id="predictionNote" class="fine"></p>
+            <div class="det-section">Key stats</div>
+            <div id="keyStats" class="key-stats"></div>
+            <div class="det-section">Regime</div>
+            <div class="regime-meter"><i id="regimeMeter"></i></div>
+            <div id="headerRegime" class="regime-text">AWAITING DATA</div>
+          </div>
+        </div>
+        <div class="rp-page" data-rp="datawindow">
+          <div class="rp-head"><span>Data window</span></div>
+          <div id="dataWindow" class="data-window"></div>
+        </div>
+        <div class="rp-page" data-rp="alerts">
+          <div class="rp-head"><span>Alerts</span><button id="newAlert" class="btn-primary sm" type="button">+ Create</button></div>
+          <div id="alertList" class="alert-list"></div>
+          <div class="det-section">Log</div>
+          <div id="alertLog" class="alert-log"></div>
+        </div>
+        <div class="rp-page" data-rp="objects">
+          <div class="rp-head"><span>Object tree</span></div>
+          <div id="objectTree" class="object-tree"></div>
+        </div>
+      </aside>
+      <nav class="right-strip" aria-label="Side panels">
+        <button class="rs-btn active" data-rp="watchlist" title="Watchlist &amp; details"><svg><use href="#i-list"/></svg></button>
+        <button class="rs-btn" data-rp="datawindow" title="Data window"><svg><use href="#i-data"/></svg></button>
+        <button class="rs-btn" data-rp="alerts" title="Alerts"><svg><use href="#i-alarm"/></svg><i id="alertBadge" class="badge" hidden></i></button>
+        <button class="rs-btn" data-rp="objects" title="Object tree"><svg><use href="#i-tree"/></svg></button>
+        <div class="tool-sep"></div>
+        <button class="rs-btn" data-open-tab="capture" title="Screen capture"><svg><use href="#i-capture"/></svg></button>
+      </nav>
+    </div>
+
+    <div id="modalRoot" class="modal-root" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="tb-btn tb-icon" type="button" title="Close"><svg><use href="#i-close"/></svg></button></div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+  </body>
+</html>
